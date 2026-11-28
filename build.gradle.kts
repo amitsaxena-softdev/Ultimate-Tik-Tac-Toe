@@ -1,5 +1,6 @@
 plugins {
     application
+    jacoco
 }
 
 group = "uttt"
@@ -21,11 +22,23 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-Xlint:all")
 }
 
+jacoco {
+    toolVersion = "0.8.16"
+}
+
 tasks.test {
     useJUnitPlatform()
+    finalizedBy(tasks.jacocoTestReport)
     testLogging {
         events("failed", "skipped")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
+tasks.jacocoTestReport {
+    reports {
+        xml.required = true
+        html.required = true
     }
 }
 
