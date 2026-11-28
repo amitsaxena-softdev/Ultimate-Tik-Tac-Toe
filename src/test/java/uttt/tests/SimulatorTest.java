@@ -12,7 +12,10 @@ import org.junit.jupiter.api.Test;
 import uttt.UTTTFactory;
 import uttt.game.BoardInterface;
 import uttt.game.MarkInterface;
+import uttt.game.PlayerInterface;
 import uttt.game.SimulatorInterface;
+import uttt.game.UserInterface;
+import uttt.utils.Move;
 import uttt.utils.Symbol;
 
 public class SimulatorTest {
@@ -87,12 +90,14 @@ public class SimulatorTest {
         assertThrows(IllegalArgumentException.class,
                 () -> simulator.setMarkAt(Symbol.CROSS, 0, 0));
 
+        // Playing cell 0 of board 4 sends the next move to board 0.
         simulator.setMarkAt(Symbol.CIRCLE, 4, 0);
-        assertFalse(simulator.setMarkAt(Symbol.CIRCLE, 0, 4));
+        assertFalse(simulator.setMarkAt(Symbol.CIRCLE, 0, 4)); // cell already taken
 
-        assertTrue(simulator.setMarkAt(Symbol.CIRCLE, 4, 1));
-        assertEquals(Symbol.CIRCLE, simulator.getBoards()[4].getMarks()[1].getSymbol());
+        assertTrue(simulator.setMarkAt(Symbol.CIRCLE, 0, 1));
+        assertEquals(Symbol.CIRCLE, simulator.getBoards()[0].getMarks()[1].getSymbol());
 
+        // The next move is now forced to board 1, so board 2 is rejected.
         assertThrows(IllegalArgumentException.class,
                 () -> simulator.setMarkAt(Symbol.CIRCLE, 2, 2));
 
@@ -389,5 +394,98 @@ public class SimulatorTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> simulator.setIndexNextBoard(9));
+    }
+
+    @Test
+    public void winnerIsClearedWhenBoardsAreReplaced() {
+        Symbol x = Symbol.CROSS;
+        simulator.setBoards(boardsWonBy(x, x, x, null, null, null, null, null, null));
+        assertEquals(Symbol.CROSS, simulator.getWinner());
+
+        simulator.setBoards(boardsWonBy(null, null, null, null, null, null, null, null, null));
+        assertEquals(Symbol.EMPTY, simulator.getWinner());
+        assertFalse(simulator.isGameOver());
+    }
+
+    @Test
+    public void antiDiagonalWinIsCreditedToTheRightPlayer() {
+        Symbol x = Symbol.CROSS;
+        Symbol o = Symbol.CIRCLE;
+        // X owns boards 2, 4 and 6; board 0 belongs to O.
+        simulator.setBoards(boardsWonBy(o, null, x, null, x, null, x, null, null));
+
+        assertTrue(simulator.isGameOver());
+        assertEquals(Symbol.CROSS, simulator.getWinner());
+    }
+
+    @Test
+    public void gameIsDrawnWhenEveryBoardIsDecidedWithoutAWinningLine() {
+        Symbol x = Symbol.CROSS;
+        Symbol o = Symbol.CIRCLE;
+        // Every board is won (cells remain empty) but neither player has three in a row:
+        //   X O X
+        //   X O O
+        //   O X X
+        simulator.setBoards(boardsWonBy(x, o, x, x, o, o, o, x, x));
+
+        for (int i = 0; i < 9; i++) {
+            assertFalse(simulator.isMovePossible(i));
+        }
+        assertTrue(simulator.isGameOver());
+        assertEquals(Symbol.EMPTY, simulator.getWinner());
+    }
+
+    @Test
+    public void runRejectsMissingPlayers() {
+        PlayerInterface player = UTTTFactory.createHumanPlayer(Symbol.CROSS);
+        UserInterface ui = new UnusedUserInterface();
+
+        assertThrows(IllegalArgumentException.class, () -> simulator.run(null, player, ui));
+        assertThrows(IllegalArgumentException.class, () -> simulator.run(player, null, ui));
+    }
+
+    /** A user interface that fails loudly if the simulator ever talks to it. */
+    private static final class UnusedUserInterface implements UserInterface {
+        @Override
+        public Move getUserMove() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void showGameOverScreen(Symbol winner) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void updateScreen(SimulatorInterface game) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void updateScreen(BoardInterface game) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public String getUserInput(String question, String[] possibleAnswers) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    /**
+     * Builds nine boards where board i is won by {@code winners[i]} via its top row,
+     * leaving the other cells empty; {@code null} leaves the board untouched.
+     */
+    private static BoardInterface[] boardsWonBy(Symbol... winners) {
+        BoardInterface[] result = new BoardInterface[9];
+        for (int i = 0; i < 9; i++) {
+            result[i] = UTTTFactory.createBoard();
+            if (winners[i] != null) {
+                result[i].setMarkAt(winners[i], 0);
+                result[i].setMarkAt(winners[i], 1);
+                result[i].setMarkAt(winners[i], 2);
+            }
+        }
+        return result;
     }
 }

@@ -266,4 +266,21 @@ public class BoardTest {
         // Incase of tie, the winner should be empty
         assertEquals(Symbol.EMPTY, board.getWinner());
     }
+
+    @Test
+    public void winnerIsClearedWhenMarksAreReset() {
+        board.setMarkAt(Symbol.CIRCLE, 0);
+        board.setMarkAt(Symbol.CIRCLE, 1);
+        board.setMarkAt(Symbol.CIRCLE, 2);
+        assertEquals(Symbol.CIRCLE, board.getWinner());
+
+        MarkInterface[] emptyMarks = new MarkInterface[9];
+        for (int i = 0; i < 9; i++) {
+            emptyMarks[i] = UTTTFactory.createMark(Symbol.EMPTY, i);
+        }
+        board.setMarks(emptyMarks);
+
+        assertEquals(Symbol.EMPTY, board.getWinner());
+        assertFalse(board.isClosed());
+    }
 }

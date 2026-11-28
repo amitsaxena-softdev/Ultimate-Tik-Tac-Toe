@@ -36,6 +36,9 @@ public class Board implements BoardInterface {
     }
 
     public boolean isClosed() {
+        // Recompute from the current marks: the board may have been reset via setMarks().
+        winner = Symbol.EMPTY;
+
         // Checking for rows
         for (int i = 0; i < 3; i++) {
             if (marks[0 + (3 * i)].getSymbol() == marks[1 + (3 * i)].getSymbol() &&
