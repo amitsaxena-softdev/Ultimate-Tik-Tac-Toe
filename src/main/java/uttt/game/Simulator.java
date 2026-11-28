@@ -63,6 +63,9 @@ public class Simulator implements SimulatorInterface {
     }
 
     public boolean isGameOver() {
+        // Recompute from the current boards: they may have been replaced via setBoards().
+        winner = Symbol.EMPTY;
+
         // Checking for rows:
         for (int i = 0; i < 3; i++) {
             if (boards[(3 * i)].getWinner() == boards[1 + (3 * i)].getWinner() &&

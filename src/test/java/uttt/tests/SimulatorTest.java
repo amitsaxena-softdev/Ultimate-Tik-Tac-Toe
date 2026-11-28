@@ -392,4 +392,32 @@ public class SimulatorTest {
         assertThrows(IllegalArgumentException.class,
                 () -> simulator.setIndexNextBoard(9));
     }
+
+    @Test
+    public void winnerIsClearedWhenBoardsAreReplaced() {
+        Symbol x = Symbol.CROSS;
+        simulator.setBoards(boardsWonBy(x, x, x, null, null, null, null, null, null));
+        assertEquals(Symbol.CROSS, simulator.getWinner());
+
+        simulator.setBoards(boardsWonBy(null, null, null, null, null, null, null, null, null));
+        assertEquals(Symbol.EMPTY, simulator.getWinner());
+        assertFalse(simulator.isGameOver());
+    }
+
+    /**
+     * Builds nine boards where board i is won by {@code winners[i]} via its top row,
+     * leaving the other cells empty; {@code null} leaves the board untouched.
+     */
+    private static BoardInterface[] boardsWonBy(Symbol... winners) {
+        BoardInterface[] result = new BoardInterface[9];
+        for (int i = 0; i < 9; i++) {
+            result[i] = UTTTFactory.createBoard();
+            if (winners[i] != null) {
+                result[i].setMarkAt(winners[i], 0);
+                result[i].setMarkAt(winners[i], 1);
+                result[i].setMarkAt(winners[i], 2);
+            }
+        }
+        return result;
+    }
 }
