@@ -107,7 +107,8 @@ public class GUI implements UserInterface {
 
 	@Override
 	public void showGameOverScreen(Symbol winner) {
-		JOptionPane.showMessageDialog(null, winner.toString() + " has won the game.", "Game Over", 0);
+		String message = winner == Symbol.EMPTY ? "It's a draw!" : winner + " has won the game.";
+		JOptionPane.showMessageDialog(null, message, "Game Over", JOptionPane.INFORMATION_MESSAGE);
 	}
 
 	@Override
