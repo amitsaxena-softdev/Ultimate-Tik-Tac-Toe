@@ -120,7 +120,7 @@ public class Simulator implements SimulatorInterface {
             throws IllegalArgumentException {
         // throw new UnsupportedOperationException("Unimplemented method 'run'");
         // Do nothing
-        if (playerOne == null || playerOne == null || ui == null)
+        if (playerOne == null || playerTwo == null || ui == null)
         throw new IllegalArgumentException();
 
         while (!isGameOver()) {

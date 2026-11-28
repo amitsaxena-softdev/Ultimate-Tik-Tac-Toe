@@ -12,7 +12,10 @@ import org.junit.jupiter.api.Test;
 import uttt.UTTTFactory;
 import uttt.game.BoardInterface;
 import uttt.game.MarkInterface;
+import uttt.game.PlayerInterface;
 import uttt.game.SimulatorInterface;
+import uttt.game.UserInterface;
+import uttt.utils.Move;
 import uttt.utils.Symbol;
 
 public class SimulatorTest {
@@ -430,6 +433,43 @@ public class SimulatorTest {
         }
         assertTrue(simulator.isGameOver());
         assertEquals(Symbol.EMPTY, simulator.getWinner());
+    }
+
+    @Test
+    public void runRejectsMissingPlayers() {
+        PlayerInterface player = UTTTFactory.createHumanPlayer(Symbol.CROSS);
+        UserInterface ui = new UnusedUserInterface();
+
+        assertThrows(IllegalArgumentException.class, () -> simulator.run(null, player, ui));
+        assertThrows(IllegalArgumentException.class, () -> simulator.run(player, null, ui));
+    }
+
+    /** A user interface that fails loudly if the simulator ever talks to it. */
+    private static final class UnusedUserInterface implements UserInterface {
+        @Override
+        public Move getUserMove() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void showGameOverScreen(Symbol winner) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void updateScreen(SimulatorInterface game) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void updateScreen(BoardInterface game) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public String getUserInput(String question, String[] possibleAnswers) {
+            throw new UnsupportedOperationException();
+        }
     }
 
     /**
