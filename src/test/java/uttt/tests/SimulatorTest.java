@@ -87,12 +87,14 @@ public class SimulatorTest {
         assertThrows(IllegalArgumentException.class,
                 () -> simulator.setMarkAt(Symbol.CROSS, 0, 0));
 
+        // Playing cell 0 of board 4 sends the next move to board 0.
         simulator.setMarkAt(Symbol.CIRCLE, 4, 0);
-        assertFalse(simulator.setMarkAt(Symbol.CIRCLE, 0, 4));
+        assertFalse(simulator.setMarkAt(Symbol.CIRCLE, 0, 4)); // cell already taken
 
-        assertTrue(simulator.setMarkAt(Symbol.CIRCLE, 4, 1));
-        assertEquals(Symbol.CIRCLE, simulator.getBoards()[4].getMarks()[1].getSymbol());
+        assertTrue(simulator.setMarkAt(Symbol.CIRCLE, 0, 1));
+        assertEquals(Symbol.CIRCLE, simulator.getBoards()[0].getMarks()[1].getSymbol());
 
+        // The next move is now forced to board 1, so board 2 is rejected.
         assertThrows(IllegalArgumentException.class,
                 () -> simulator.setMarkAt(Symbol.CIRCLE, 2, 2));
 
