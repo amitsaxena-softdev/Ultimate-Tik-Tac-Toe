@@ -46,3 +46,14 @@ tasks.jacocoTestReport {
 application {
     mainClass = "uttt.Main"
 }
+
+// A self-contained, double-clickable JAR: the game has no runtime dependencies.
+tasks.jar {
+    manifest {
+        attributes(
+            "Main-Class" to application.mainClass,
+            "Implementation-Title" to "Ultimate Tic-Tac-Toe",
+            "Implementation-Version" to project.version,
+        )
+    }
+}
