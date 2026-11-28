@@ -1,0 +1,41 @@
+name: Release
+
+# Push a tag such as v1.0.0 to build the game and publish it as a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Check the tag matches the project version
+        run: |
+          version=$(./gradlew properties -q | awk '/^version:/ {print $2}')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in build.gradle.kts"
+            exit 1
+          fi
+
+      - name: Build and test
+        run: ./gradlew build --console=plain
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" build/libs/ultimate-tic-tac-toe-*.jar \
+            --title "Ultimate Tic-Tac-Toe $GITHUB_REF_NAME" \
+            --generate-notes
