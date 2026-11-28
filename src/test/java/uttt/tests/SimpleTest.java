@@ -1,9 +1,9 @@
 package uttt.tests;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import uttt.UTTTFactory;
 import uttt.game.SimulatorInterface;
@@ -12,7 +12,7 @@ public class SimpleTest {
 
 	SimulatorInterface simulator;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		simulator = UTTTFactory.createSimulator();
 
