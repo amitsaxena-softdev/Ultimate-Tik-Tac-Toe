@@ -95,7 +95,7 @@ public class Simulator implements SimulatorInterface {
         if (boards[2].getWinner() == boards[4].getWinner() &&
                 boards[4].getWinner() == boards[6].getWinner() &&
                 boards[2].getWinner() != Symbol.EMPTY) {
-            winner = boards[0].getWinner();
+            winner = boards[2].getWinner();
             return true;
         }
 

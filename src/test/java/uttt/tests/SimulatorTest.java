@@ -404,6 +404,17 @@ public class SimulatorTest {
         assertFalse(simulator.isGameOver());
     }
 
+    @Test
+    public void antiDiagonalWinIsCreditedToTheRightPlayer() {
+        Symbol x = Symbol.CROSS;
+        Symbol o = Symbol.CIRCLE;
+        // X owns boards 2, 4 and 6; board 0 belongs to O.
+        simulator.setBoards(boardsWonBy(o, null, x, null, x, null, x, null, null));
+
+        assertTrue(simulator.isGameOver());
+        assertEquals(Symbol.CROSS, simulator.getWinner());
+    }
+
     /**
      * Builds nine boards where board i is won by {@code winners[i]} via its top row,
      * leaving the other cells empty; {@code null} leaves the board untouched.
