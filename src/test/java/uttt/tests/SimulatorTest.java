@@ -415,6 +415,23 @@ public class SimulatorTest {
         assertEquals(Symbol.CROSS, simulator.getWinner());
     }
 
+    @Test
+    public void gameIsDrawnWhenEveryBoardIsDecidedWithoutAWinningLine() {
+        Symbol x = Symbol.CROSS;
+        Symbol o = Symbol.CIRCLE;
+        // Every board is won (cells remain empty) but neither player has three in a row:
+        //   X O X
+        //   X O O
+        //   O X X
+        simulator.setBoards(boardsWonBy(x, o, x, x, o, o, o, x, x));
+
+        for (int i = 0; i < 9; i++) {
+            assertFalse(simulator.isMovePossible(i));
+        }
+        assertTrue(simulator.isGameOver());
+        assertEquals(Symbol.EMPTY, simulator.getWinner());
+    }
+
     /**
      * Builds nine boards where board i is won by {@code winners[i]} via its top row,
      * leaving the other cells empty; {@code null} leaves the board untouched.

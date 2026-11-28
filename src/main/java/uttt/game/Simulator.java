@@ -99,12 +99,11 @@ public class Simulator implements SimulatorInterface {
             return true;
         }
 
-        // Now checking for empty boards:
+        // No winner: the game is a draw once every small board is decided (won or full),
+        // because no legal move is left even if some cells are still empty.
         for (int i = 0; i < 9; i++) {
-            for (int j = 0; j < 9; j++) {
-                if (boards[i].getMarks()[j].getSymbol() == Symbol.EMPTY)
-                    return false;
-            }
+            if (!boards[i].isClosed())
+                return false;
         }
         return true;
     }
