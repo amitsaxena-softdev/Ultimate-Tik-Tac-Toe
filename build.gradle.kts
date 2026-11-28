@@ -29,6 +29,7 @@ jacoco {
 tasks.test {
     useJUnitPlatform()
     finalizedBy(tasks.jacocoTestReport)
+    systemProperty("java.awt.headless", "true") // UI tests render off-screen, also on CI
     testLogging {
         events("failed", "skipped")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
@@ -43,5 +44,5 @@ tasks.jacocoTestReport {
 }
 
 application {
-    mainClass = "uttt.game.Main"
+    mainClass = "uttt.Main"
 }
