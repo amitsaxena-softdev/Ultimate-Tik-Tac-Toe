@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.SplittableRandom;
@@ -19,6 +20,11 @@ class MctsAgentTest {
 
     private static Agent agent(int iterations, long seed) {
         return new MctsAgent(iterations, Duration.ofSeconds(10), new SplittableRandom(seed));
+    }
+
+    /** A listener that writes each report down as "1000", or as "2500 done" for the last one. */
+    private static SearchListener recordingInto(List<String> reports) {
+        return (iterations, done) -> reports.add(iterations + (done ? " done" : ""));
     }
 
     @Test
@@ -158,5 +164,55 @@ class MctsAgentTest {
             Move move = difficulty.createAgent().chooseMove(new Game());
             assertTrue(new Game().isLegal(move), difficulty + " chose an illegal move");
         }
+    }
+
+    @Test
+    void reportsProgressEveryThousandIterationsAndOnceAtTheEnd() {
+        List<String> reports = new ArrayList<>();
+        MctsAgent agent = new MctsAgent(2_500, Duration.ofSeconds(10), new SplittableRandom(8));
+
+        agent.chooseMove(new Game(), recordingInto(reports));
+
+        assertEquals(List.of("1000", "2000", "2500 done"), reports);
+    }
+
+    @Test
+    void reportsAFinishedSearchAtOnceWhenOnlyOneMoveIsLegal() {
+        // X must play in board 4, where only cell 8 is free.
+        Game game = Game.fromGrid("""
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                ------+-------+------
+                . . . | X O X | . . .
+                . . . | O X O | . . .
+                . . . | O X . | . . .
+                ------+-------+------
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                """, Player.X, 4);
+        List<String> reports = new ArrayList<>();
+        MctsAgent agent = new MctsAgent(2_500, Duration.ofSeconds(10), new SplittableRandom(9));
+
+        Move move = agent.chooseMove(game, recordingInto(reports));
+
+        assertEquals(Move.of(4, 8), move);
+        assertEquals(List.of("0 done"), reports);
+    }
+
+    @Test
+    void chooseMoveWithoutAListenerPlaysLikeChooseMoveWithOne() {
+        Move silent = new MctsAgent(500, Duration.ofSeconds(10), new SplittableRandom(10))
+                .chooseMove(new Game());
+        Move reported = new MctsAgent(500, Duration.ofSeconds(10), new SplittableRandom(10))
+                .chooseMove(new Game(), SearchListener.NONE);
+        assertEquals(silent, reported);
+    }
+
+    @Test
+    void rejectsAMissingListener() {
+        MctsAgent agent = new MctsAgent(10, Duration.ofSeconds(1), new SplittableRandom(11));
+        assertThrows(NullPointerException.class, () -> agent.chooseMove(new Game(), null));
     }
 }
