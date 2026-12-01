@@ -32,6 +32,9 @@ public final class MctsAgent implements Agent {
     /** Exploration weight in the UCT formula; √2 is the textbook value. */
     private static final double EXPLORATION = Math.sqrt(2);
 
+    /** How often, in iterations, a {@link SearchListener} hears about progress. */
+    static final int PROGRESS_INTERVAL = 1_000;
+
     private final int maxIterations;
     private final Duration timeLimit;
     private final RandomGenerator random;
@@ -55,17 +58,29 @@ public final class MctsAgent implements Agent {
 
     @Override
     public Move chooseMove(Game game) {
+        return chooseMove(game, SearchListener.NONE);
+    }
+
+    /**
+     * Like {@link #chooseMove(Game)}, and reports the number of completed iterations to
+     * {@code listener} while the search runs: every {@value #PROGRESS_INTERVAL} iterations and once
+     * more at the end.
+     */
+    public Move chooseMove(Game game, SearchListener listener) {
+        Objects.requireNonNull(listener, "listener");
         List<Move> moves = game.legalMoves();
         if (moves.isEmpty()) {
             throw new IllegalArgumentException("The game is already over");
         }
         if (moves.size() == 1) {
+            listener.onProgress(0, true);
             return moves.get(0);
         }
 
         Node root = new Node(null, null, game.currentPlayer().opponent(), moves);
         long deadline = System.nanoTime() + timeLimit.toNanos();
-        for (int i = 0; i < maxIterations && System.nanoTime() < deadline; i++) {
+        int iterations = 0;
+        while (iterations < maxIterations && System.nanoTime() < deadline) {
             if (Thread.currentThread().isInterrupted()) {
                 break;
             }
@@ -74,7 +89,12 @@ public final class MctsAgent implements Agent {
             node = expand(node, state);
             Status result = simulate(state);
             backpropagate(node, result);
+            iterations++;
+            if (iterations % PROGRESS_INTERVAL == 0) {
+                listener.onProgress(iterations, false);
+            }
         }
+        listener.onProgress(iterations, true);
         return root.children.isEmpty() ? moves.get(0) : root.mostVisitedChild().move;
     }
 

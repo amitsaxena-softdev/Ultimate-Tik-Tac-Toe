@@ -92,13 +92,13 @@ Dependencies point one way: **ui → ai → engine**. The engine knows nothing a
 ### Tests
 
 ```bash
-./gradlew test    # 64 tests in a few seconds; coverage: build/reports/jacoco/test/html/index.html
+./gradlew test    # 70 tests in a few seconds; coverage: build/reports/jacoco/test/html/index.html
 ```
 
 | Area | What is covered | Line coverage |
 |------|-----------------|---------------|
 | Engine | Every rule; all 8 winning lines at both board levels (parameterized); draws; illegal moves; 1,000 random games checked for consistency | 99% |
-| AI | Always plays legal moves, takes a win, avoids handing the opponent a win, beats random play, respects time limits and interruption | 100% |
+| AI | Always plays legal moves, takes a win, avoids handing the opponent a win, beats random play, respects time limits and interruption, reports search progress, plays reproducibly with a seeded random source | 100% |
 | UI | Click-to-cell mapping, drawing, and the real panel driven through the Swing event thread: computer replies, illegal clicks, cancellation | 79% |
 
 Test positions are written as readable grids:
